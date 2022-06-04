@@ -1,22 +1,52 @@
 import onnxruntime as ort
 import numpy as np
-from datetime import datetime
+import time
+
+
 from dataset import DetectDataSet
+from mem_detect import MemDetect
+from cpu_detect import CpuDetect
+from network_detect import NetDetect
 
+class LstmDetect():
 
-if __name__ == '__main__':
-    ort_sess = ort.InferenceSession("model.onnx")
+    def detect(self):
+        mem_detect = MemDetect()
+        cpu_detect = CpuDetect()
+        net_detect = NetDetect()
 
-    dataset = DetectDataSet("network.csv")
+        ort_sess = ort.InferenceSession("model.onnx")
 
-    for idx in range(len(dataset)):
-        input, label, timestamp = dataset[idx]
-        input = np.expand_dims(input, axis=1)
-        input = np.expand_dims(input, axis=0)
-        # label = np.expand_dims(label, axis=1)
-        # label = np.expand_dims(label, axis=0)
-        outputs = ort_sess.run(None, {'input': input})
-        loss = np.sum(np.abs(outputs[0] - label))
-        if (loss > 100):
-            time = datetime.fromtimestamp(int(float(timestamp)))
-            print(f"{time} abnomal CPU usage, {loss}")
+        dataset_cpu = DetectDataSet("cpu.csv")
+        dataset_mem = DetectDataSet("mem.csv")
+        dataset_net = DetectDataSet("network.csv")
+        
+        for idx in range(len(dataset_cpu)):
+            input, label, timestamp = dataset_cpu[idx]
+            input = np.expand_dims(input, axis=1)
+            input = np.expand_dims(input, axis=0)
+
+            outputs = ort_sess.run(None, {'input': input})
+            loss = np.sum(np.abs(outputs[0] - label))
+            if (loss > 100):
+                cpu_detect.detect(idx-20, idx + 20)
+
+        for idx in range(len(dataset_mem)):
+            input, label, timestamp = dataset_mem[idx]
+            input = np.expand_dims(input, axis=1)
+            input = np.expand_dims(input, axis=0)
+
+            outputs = ort_sess.run(None, {'input': input})
+            loss = np.sum(np.abs(outputs[0] - label))
+            if (loss > 100):
+                mem_detect.detect(idx-20, idx + 20)
+
+        for idx in range(len(dataset_net)):
+            input, label, timestamp = dataset_net[idx]
+            input = np.expand_dims(input, axis=1)
+            input = np.expand_dims(input, axis=0)
+
+            outputs = ort_sess.run(None, {'input': input})
+            loss = np.sum(np.abs(outputs[0] - label))
+            if (loss > 50000):
+                net_detect.detect(idx-20, idx + 20)

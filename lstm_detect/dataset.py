@@ -24,7 +24,7 @@ class DetectDataSet(object):
                 if id == 0:
                     continue
                 timestamp.append(row[0])
-                value.append(row[3])
+                value.append(row[2])
         self.data = {'timestamp': timestamp, 'value': value}
         tmp_data = create_sequences(self.data['value'])
         input, label = tmp_data
