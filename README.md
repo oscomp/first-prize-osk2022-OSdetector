@@ -29,10 +29,10 @@
 # 项目代码结构
 
 ```
-|-- main.py
-|-- model.onnx
-|-- requirements.txt
-|-- snoop
+|-- main.py                 # 入口
+|-- model.onnx              # LSTM 模型
+|-- requirements.txt        # Python 依赖
+|-- snoop                   # 监控模块
 |   |-- top_snoop.py
 |   |-- cpu_snoop.py
 |   |-- mem_snoop.py
@@ -41,17 +41,17 @@
 |   |-- utils.py
 |   |-- README.md
 |
-|-- lstm_detect
+|-- lstm_detect             # LSTM 检测模块
 |   |-- dataset.py
 |   |-- dataset_torch.py
 |   |-- detect.py
-|   |-- detect_onnx.py
+|   |-- detect_onnx.py      # 检测入口
 |   |-- input_data.toml
 |   |-- modeling.py
 |   |-- requirements.txt
 |   |-- README.md
 |
-|-- pyod_detect
+|-- pyod_detect             # PyOD 检测模块和绘图模块
 |   |-- cpu_detect.py
 |   |-- mem_detect.py
 |   |-- network_detect.py
