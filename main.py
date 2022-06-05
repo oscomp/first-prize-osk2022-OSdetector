@@ -19,5 +19,5 @@ if __name__=='__main__':
     snoop_process.start()
     
     while True:
-        time.sleep(60)
-        lstm_detect.detect()
+       time.sleep(60)
+    lstm_detect.detect()

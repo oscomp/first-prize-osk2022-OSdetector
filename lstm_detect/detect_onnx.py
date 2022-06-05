@@ -28,7 +28,7 @@ class LstmDetect():
 
             outputs = ort_sess.run(None, {'input': input})
             loss = np.sum(np.abs(outputs[0] - label))
-            if (loss > 100):
+            if (loss > 70):
                 cpu_detect.detect(idx-20, idx + 20)
 
         for idx in range(len(dataset_mem)):
