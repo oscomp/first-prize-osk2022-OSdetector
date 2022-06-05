@@ -12,4 +12,4 @@
 # 文档信息
 
 + <a href="https://gitlab.eduxiji.net/CH3CHOHCH3/project788067-124730/-/blob/master/%E6%BC%94%E7%A4%BA%E8%A7%86%E9%A2%91.mp4">项目演示视频</a>
-+ <a href="https://gitlab.eduxiji.net/CH3CHOHCH3/project788067-124730/-/blob/master/%E9%A1%B9%E7%9B%AE%E6%96%87%E6%A1%A3.docx">项目文档</a>
++ <a href="https://gitlab.eduxiji.net/CH3CHOHCH3/project788067-124730/-/blob/master/%E9%A1%B9%E7%9B%AE%E6%96%87%E6%A1%A3.pdf">项目文档</a>
