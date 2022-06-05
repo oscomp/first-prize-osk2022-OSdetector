@@ -12,4 +12,4 @@
 # 文档信息
 
 + 初赛演示视频：
-+ 项目文档：
++ 项目文档：https://gitlab.eduxiji.net/CH3CHOHCH3/project788067-124730/-/blob/master/%E9%A1%B9%E7%9B%AE%E6%96%87%E6%A1%A3.docx
