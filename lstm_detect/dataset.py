@@ -5,6 +5,8 @@ TIME_STEPS = 80
 
 
 def create_sequences(X, time_steps=TIME_STEPS):
+    if len(X) < time_steps:
+        return [], []
     Xs, ys = [], []
     for i in range(len(X)-time_steps):
         Xs.append(X[i:(i+time_steps)])
