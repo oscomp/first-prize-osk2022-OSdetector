@@ -1,0 +1,18 @@
+{
+    "snoop_cpu": "bcc",   
+    "cpu_output_file": "csv/cpu.csv",
+    "snoop_mem": "bcc_user",
+    "mem_output_file": "csv/mem.csv",
+    "probes":null,
+    "trace": null,
+    "snoop_network": null,
+    "network_output_file": "csv/net.csv",
+    "snoop_syscall": null,
+    "syscall_output_file": "csv/syscall.csv",
+    "interval": 1,
+    "trace_multiprocess": false,
+    "show_all_threads": false, 
+    "csvpath": "csv",
+    "outcomepath": "outcome",
+    "detect_interval": 60
+}

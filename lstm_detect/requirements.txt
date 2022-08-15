@@ -1,3 +1,0 @@
-numpy==1.21.2
-onnxruntime==1.11.1
-toml==0.10.2

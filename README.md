@@ -1,67 +1,119 @@
-<img src = /img/title.png/>
+# OSdetector
 
-# LMY
+OSdetector 是一个结合了 eBPF 和 LSTM、压缩感知等异常检测算法的智能操作系统异常检测程序，可以进行进程级别的数据采集和异常数据检测。
 
-我们的队伍来自**哈尔滨工业大学（深圳）**，基本情况如下：
+该项目整体使用 python 实现，包括 bcc 框架和 python 提供的各项数据处理工具，具体可参考安装说明。
 
-|赛题|<a href=https://github.com/oscomp/porj120-anomaly-detection-for-os>porj120-anomaly-detection-for-os</a>|
-|-|-|
-|小组成员|满洋、于伯淳、李怡凯|
-|指导老师|夏文、李诗逸|
+> README 主要介绍安装和使用方法，项目具体实现细节请参考项目文档。
 
-# 赛题完成情况
+## 安装说明
 
-项目的目标如下：
+### 1. 安装 bcc
 
-1. 实现进程级占用资源（CPU占用率、内存占用、网络流量）和系统调用数据的采集；
-2. 对采集得到的数据进行处理，从中检测到操作系统可能发生的异常（CPU冲高、内存泄漏、网络流量异常等）；
-3. 适配不同的实际场景和运行环境，提高项目的可移植性
-
-当前完成进度如下：
-
-|目标编号|完成情况|说明|
-|:-:|:-:|:-:|
-|1|基本完成(约90%)|能够以csv格式，以时序记录目标进程的CPU占用、内存占用、网络流量、系统调用四种关键数据|
-|2|大致完成(约80%)|以lstm神经网络为主，辅以knn等算法，在合理的阈值设定下能对明显异常达到100%的准确率，并可以灵活调整阈值以调整对异常灵敏度|
-|3|部分完成(约50%)|项目主体采用Python的bcc框架、pyod和pytorch等工具，移植性的瓶颈主要是ebpf在不同内核版本的差异|
-|总计|大致完成(约80%)|已经对cpu冲高、内存占用异常、网络流量异常实现了一套解决方案，后续将考虑算法的多样性以及项目在不同平台的移植性问题。目前项目内存和cpu占用开销较大，约为300MB；异常检测速度较快，每条数据的检测时间平均能达到0.01s；准确率较为理想，对手动注入的异常能达到100%的检出，对选取的开源数据集中的异常也都实现了检出。|
-
-# 项目代码结构
+安装依赖：
 
 ```
-|-- main.py                 # 入口
-|-- model.onnx              # LSTM 模型
-|-- requirements.txt        # Python 依赖
-|-- snoop                   # 监控模块
-|   |-- top_snoop.py
-|   |-- cpu_snoop.py
-|   |-- mem_snoop.py
-|   |-- network_snoop.py
-|   |-- syscall_snoop.py
-|   |-- utils.py
-|   |-- README.md
-|
-|-- lstm_detect             # LSTM 检测模块
-|   |-- dataset.py
-|   |-- dataset_torch.py
-|   |-- detect.py
-|   |-- detect_onnx.py      # 检测入口
-|   |-- input_data.toml
-|   |-- modeling.py
-|   |-- requirements.txt
-|   |-- README.md
-|
-|-- pyod_detect             # PyOD 检测模块和绘图模块
-|   |-- cpu_detect.py
-|   |-- mem_detect.py
-|   |-- network_detect.py
-|
-|-- README.md
-
+apt-get install -y build-essential git bison cmake flex  libedit-dev libllvm7 llvm-7-dev libclang-6.0-dev python zlib1g-dev libelf-dev python3-distutils libfl-dev
 ```
 
+下载 release 包（git 仓库最新版 bcc 可能导致某些不兼容，因此选择稍低的 realease 版本）：
 
-# 文档信息
+```
+wget https://github.com/iovisor/bcc/releases/download/v0.24.0/bcc-src-with-submodule.tar.gz
+tar -xzf bcc-src-with-submodule.tar.gz
+```
 
-+ <a href="https://gitlab.eduxiji.net/CH3CHOHCH3/project788067-124730/-/blob/master/%E6%BC%94%E7%A4%BA%E8%A7%86%E9%A2%91.mp4">项目演示视频</a>
-+ <a href="https://gitlab.eduxiji.net/CH3CHOHCH3/project788067-124730/-/blob/master/%E9%A1%B9%E7%9B%AE%E6%96%87%E6%A1%A3.pdf">项目文档</a>
+编译项目：
+
+```
+mkdir bcc/build && cd bcc/build
+cmake ..
+make && make install
+```
+
+通过运行 `/usr/share/bcc/examples/hello_world.py` 检测是否安装成功。常见的报错可以在官方提供的<a href="https://github.com/iovisor/bcc/blob/master/FAQ.txt"> FAQ </a>中找到解决方案。
+
+### 2. 安装其余依赖
+
+```
+pip install -r requirement.txt
+```
+
+## 使用说明
+
+### 配置文件说明
+
+项目整体配置：`config.json`, 可以参考目录中的 `config_template.json`。
+
+```json
+{
+    "snoop_cpu": "None",
+    "cpu_output_file": "cpu.csv",
+    "snoop_mem": "None",
+    "mem_output_file": "mem.csv",
+    "probes":{
+        "event_name":["./mem_example/main:func1"],
+        "output_file":"tmp.csv",
+        "spid":10000
+    },
+    "trace": {
+        "tracee_name":["./test/search:search"],
+        "output_file":"trace_output",
+        "enter_msg_format":["'Enter search, n=%d' % (arg1)"],
+        "return_msg_format":["Return search"]
+        "spid":10000
+    },
+    "snoop_network": "bcc",
+    "network_output_file": "net.csv",
+    "snoop_syscall": "None",
+    "syscall_output_file": "syscall.csv",
+    "interval": 5,
+    "trace_multiprocess":  true
+    "show_all_threads": true
+
+    "csvpath": "csv",
+    "outcomepath": "outcome",
+    "detect_interval": 60
+}
+```
+
+其释义如下：
+
++ snoop_cpu: 进程CPU占用监控模块，可选项为("bcc", "stat", "top", null)
++ cpu_output_file: 进程CPU占用输出文件名
++ snoop_mem: 进程内存占用监控模块，可选项为("bcc", null)
++ mem_output_file: 进程内存占用输出文件名
++ probes: 用户态函数执行情况统计，包括内存占用变化，CPU时间分布
+    + event_name: 检测的函数挂载点，bin:func
+    + output_file: 输出文件
+    + spid: 对某个特定线程进行监控，spid为线程id，填入null表示不启用
++ trace: 用户态函数执行跟踪
+    + tracee_name: 检测的函数挂载点，bin:func
+    + output_file: 输出文件
+    + enter_msg_format: 进入函数时输出的消息，支持的参数为arg1-arg6，类型为数字或字符串
+    + return_msg_format: 函数返回时输出的消息，支持的参数为retval
+    + spid: 对某个特定线程进行监控，spid为线程id，填入null表示不启用
++ snoop_network: 进程网络流量监控模块，可选项为("bcc", null)
++ network_output_file: 进程流量监控输出文件名
++ snoop_syscall: 系统占用监控模块，可选项为("bcc", null)
++ syscall_output_file: 进程系统调用输出文件名
++ interval: 监控周期，单位秒
++ trace_multiprocess: 是否跟踪并监控进程产生的子进程（对系统调用监控输出会破坏原有顺序）
++ show_all_threads: 是否分别展示每个线程，设定为true输出文件中的PID属性改为SPID（线程号）
+
++ csvpath: 存储收集信息生成的 csv 文件的目录
++ outcomepath: 存储异常检测结果的目录
++ detect_interval: 对 csv 文件进行异常检测算法的时间间隔
+
+
+算法参数配置：`compressed-sensing/detector-config.yml`
+
+### 使用方法说明
+
+```
+python3 main.py -c './snoop_program' # 运行程序并进行数据收集和异常检测, 使用默认配置文件
+python3 main.py -c './snoop_program' --configure_file ./config.json # 运行程序并进行数据收集和异常检测，使用指定配置文件
+python3 main.py -p 12345  # Snoop the process with pid 12345 # 对目标进程进行数据收集和异常检测
+```
+
+结果可以在指定的 `outcomepath` 中查看
