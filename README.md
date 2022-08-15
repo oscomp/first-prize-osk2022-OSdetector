@@ -1,4 +1,4 @@
-<img src = /img/title.png/>
+<img src = /images/title.png/>
 
 # OSdetector
 
@@ -19,7 +19,7 @@
 数据收集模块对目标进程进行实时监控，将该进程的CPU占用、内存占用、流量使用、系统调用等信息周期性地记录在目标文件之中。main会根据配置文件获取收集信息的周期等配置，并启动一个子进程来调用数据收集模块。
 算法模块被main周期性地调度以对已收集的csv文件中的数据进行处理，并根据结果将检测到的异常以图表的形式输出到指定的目录。整个项目的结构如下图所示：
 
-<img src = /img/struct.png/>
+<img src = /images/struct.png/>
 
 # 仓库介绍
 
